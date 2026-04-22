@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Q&A RAG System</title>
+    <!-- Basic styling configuration meeting visual specs entirely without framework overkill -->
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --error: #EF4444;
+            --border: #E5E7EB;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .content { padding: 2rem; }
+        
+        .section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .section:last-child { border-bottom: none; }
+        
+        h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--text-main); }
+        
+        .file-upload-wrapper {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s;
+            background: #F3F4F6;
+            cursor: pointer;
+        }
+        
+        .file-upload-wrapper:hover {
+            border-color: var(--primary);
+            background: #EEF2FF;
+        }
+        
+        input[type="file"] { display: none; }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+        
+        .btn:hover { background: var(--primary-hover); }
+        .btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+        
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .status-message {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .success { color: var(--success); }
+        .error { color: var(--error); }
+        
+        .qa-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .qa-section.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        #answer-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #F9FAFB;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .answer-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+        
+        .sources {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 0.75rem;
+        }
+        
+        .loader {
+            display: none;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 3px solid var(--primary);
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Document Q&A RAG System</h1>
+        </header>
+
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="section" id="upload-section">
+                <h2>1. Upload Document</h2>
+                <div class="file-upload-wrapper" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                    <p style="color: var(--text-muted);">Click or drag a <b>.txt</b> file here</p>
+                    <p id="file-name" style="margin-top: 0.5rem; font-weight: 500; color: var(--text-main);"></p>
+                </div>
+                <input type="file" id="file-input" accept=".txt">
+                <button class="btn" id="upload-btn" style="width: 100%; display: none;">Upload File</button>
+                <div class="loader" id="upload-loader"></div>
+                <div id="upload-status" class="status-message"></div>
+            </div>
+
+            <!-- Q&A Section -->
+            <div class="section qa-section" id="qa-section">
+                <h2>2. Ask Questions</h2>
+                <div class="input-group">
+                    <input type="text" id="question-input" placeholder="Ask a question about the document...">
+                    <button class="btn" id="ask-btn" style="margin-top: 0;">Ask</button>
+                </div>
+                <div class="loader" id="ask-loader"></div>
+                <div id="ask-status" class="status-message"></div>
+                
+                <div id="answer-box">
+                    <div class="answer-text" id="answer-text"></div>
+                    <div class="sources" id="sources-text"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frontend Core Logic using standard fetch APIs -->
+    <script>
+        const API_URL = "http://localhost:8000";
+        let currentDocumentId = null;
+
+        // Map visual nodes
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadStatus = document.getElementById('upload-status');
+        const uploadLoader = document.getElementById('upload-loader');
+        
+        const qaSection = document.getElementById('qa-section');
+        const questionInput = document.getElementById('question-input');
+        const askBtn = document.getElementById('ask-btn');
+        const askStatus = document.getElementById('ask-status');
+        const askLoader = document.getElementById('ask-loader');
+        const answerBox = document.getElementById('answer-box');
+        const answerText = document.getElementById('answer-text');
+        const sourcesText = document.getElementById('sources-text');
+
+        // Capture files cleanly
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                if (!file.name.endsWith('.txt')) {
+                    showStatus(uploadStatus, 'Error: Only .txt files are supported.', 'error');
+                    fileInput.value = '';
+                    fileNameDisplay.textContent = '';
+                    uploadBtn.style.display = 'none';
+                    return;
+                }
+                fileNameDisplay.textContent = file.name;
+                uploadBtn.style.display = 'block';
+                uploadStatus.style.display = 'none';
+            }
+        });
+
+        // Trigger safe JSON uploads
+        uploadBtn.addEventListener('click', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            uploadBtn.disabled = true;
+            uploadLoader.style.display = 'block';
+            uploadStatus.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Upload failed');
+                }
+
+                currentDocumentId = data.document_id;
+                showStatus(uploadStatus, `Success! File uploaded and split into ${data.total_chunks} chunk(s).`, 'success');
+                
+                qaSection.classList.add('active');
+            } catch (err) {
+                showStatus(uploadStatus, err.message, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadLoader.style.display = 'none';
+            }
+        });
+
+        // Route question events cleanly
+        askBtn.addEventListener('click', async () => {
+            const question = questionInput.value.trim();
+            if (!question) {
+                showStatus(askStatus, 'Please enter a question.', 'error');
+                return;
+            }
+            if (!currentDocumentId) {
+                showStatus(askStatus, 'No document uploaded.', 'error');
+                return;
+            }
+
+            askBtn.disabled = true;
+            askLoader.style.display = 'block';
+            askStatus.style.display = 'none';
+            answerBox.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/ask`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        document_id: currentDocumentId,
+                        question: question
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to get answer');
+                }
+
+                answerText.textContent = data.answer;
+                sourcesText.innerHTML = `<strong>Sources (Chunk Indexes):</strong> ${data.sources.join(', ')}`;
+                answerBox.style.display = 'block';
+                showStatus(askStatus, 'Answer generated successfully.', 'success');
+
+            } catch (err) {
+                showStatus(askStatus, err.message, 'error');
+            } finally {
+                askBtn.disabled = false;
+                askLoader.style.display = 'none';
+            }
+        });
+        
+        // Enter key to resolve UX requirement naturally 
+        questionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askBtn.click();
+        });
+
+        // Status rendering utility
+        function showStatus(element, message, type) {
+            element.textContent = message;
+            element.className = `status-message ${type}`;
+            element.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

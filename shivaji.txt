@@ -1,0 +1,53 @@
+Shivaji Puri 
+Mob:8263809961 Email:shivaji2843@gmail.com Role: Data Scientist/Ai-Ml Engineer 
+Profile Summary:Data Scientist with 2+ years of experience building ML and Generative AI solutions for real-world business 
+problems. Experienced in NLP, end-to-end model development, and scalable deployment using Python, 
+AWS, and FastAPI. 
+SKILLS & ABILITIES:Programming & Tools: Python, SQL, MongoDB, Flask, Jupyter, VS code, GitHub 
+Libraries & Frameworks: NumPy, Pandas, Scikit-learn, TensorFlow, Keras, Seaborn, Matplotlib 
+Machine Learning: Regression, Classification, Clustering, NLP, 
+Deep Learning: CNN, LSTM, GRU RNN, Time Series Analysis 
+Generative AI & LLMs: Transformer, Langchain, RAG (Retrieval-Augmented Generation), BERT, Vector Database 
+(FAISS, ChromaDB),  GenerativeAi 
+ Cloud & Deployment: AWS (EC2, S3, SageMaker), Flask APIs, Cloud Computing 
+Statistics & Analytics: Hypothesis Testing, ANOVA, Chi-Square, Correlation, P-Value, 
+Data Handling: Feature Engineering, Data Cleaning, Missing Value Treatment, EDA, Data Visualization 
+Databases: SQL, MongoDB 
+EXPERIENCE :AI/ML Engineer, Tedekstra Limited (Dec-2025-Feb-2026) 
+ Developed and tested machine learning models using Python, Scikit-learn, and Pandas for 
+predictive analytics tasks. 
+ Performed data preprocessing, feature engineering, and exploratory data analysis (EDA) to 
+improve model performance. 
+ Implemented ML pipelines for model training, evaluation, and validation. 
+ Worked with REST APIs and Python scripts to integrate ML models into backend systems. 
+ Collaborated with the development team to optimize model accuracy and automate data
+workflows. 
+                           Data Scientist, Algo Analytics Pvt. Ltd. ( Apr 2024 – Dec 2025) 
+ Built and deployed ML models for energy forecasting and hospital stay prediction, improving 
+prediction accuracy by 72%. 
+ Performed data preprocessing, EDA, & feature engineering using Pandas, NumPy, Scikit-learn. 
+ Developed classification and regression models such as Random Forest, XGBoost, SVM, and 
+Logistic Regression. 
+ Deployed ML models using Flask APIs on AWS for real-time predictions & system Integration. 
+ Applied statistical analysis & collaborated with teams to support data-driven decision-making. 
+  EDUCATION        :VSS COLLEGE, JALNA 
+                                     MASTER OF COMPUTER APPLICATION (MCA) MAY-2025 | 76.20% 
+PROJECTS :HR Intelligent Chatbot System (GenAI + RAG + Automation) 
+ Developed an AI-driven HR Chatbot using LLMs + RAG to automate queries on leave, payroll, 
+onboarding, and HR FAQs with 95% response accuracy. 
+ Built a vector-based semantic search system (FAISS/Chroma) and designed conversational flows 
+using LangChain with memory, context tracking, and intelligent fallback logic. 
+ Implemented FastAPI REST APIs, deployed on Streamlit, and added analytics (query logs, 
+resolution rates, escalations) enabling HR to reduce manual workload by 60%. 
+Resume Screening & JD Matching Tool 
+ Built an AI-driven Resume Screening & JD Matching Tool using RAG + LLMs, automating skill 
+extraction and semantic matching with 92% accuracy. 
+ Designed vector-search engine using FAISS embeddings and developed a scoring mechanism to rank 
+candidates based on skill, experience, and project relevance. 
+ Created full-stack interface (FastAPI + Streamlit) enabling recruiters to upload resumes/JDs and view 
+AI-generated fit scores & match explanations. 
+ Energy Consumption Prediction 
+ Developed an ML model for building energy consumption forecasting. 
+ Applied regression with hyperparameter tuning, improving forecast precision by 69%. 
+ Deployed model using Flask and visualized insights with Matplotlib and Seaborn. 
+CERTIFICATIONS :Youth Employment Program (YEP-TCS) – May 2022 
